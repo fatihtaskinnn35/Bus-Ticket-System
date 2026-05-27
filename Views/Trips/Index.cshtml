@@ -1,0 +1,314 @@
+﻿@model WebApplication4.Models.TripsPageViewModel
+@using Microsoft.AspNetCore.Http
+
+@{
+    ViewData["Title"] = "Seferler";
+    var query = ViewContext.HttpContext.Request.Query;
+}
+
+<div class="container mt-4 trips-page">
+    <!-- Sekmeler -->
+    <ul class="nav nav-tabs shadow-sm rounded" id="tripTabs" role="tablist">
+        <li class="nav-item">
+            <a class="nav-link active fw-bold" id="search-tab" data-bs-toggle="tab" href="#search" role="tab">🚌 Sefer Ara</a>
+        </li>
+        <li class="nav-item">
+            <a class="nav-link fw-bold" id="tickets-tab" data-bs-toggle="tab" href="#tickets" role="tab">🎟️ Biletlerim</a>
+        </li>
+    </ul>
+
+    <div class="tab-content mt-4" id="tripTabContent">
+
+        <!-- 🚌 Sefer Ara -->
+        <div class="tab-pane fade show active" id="search" role="tabpanel">
+
+            @if (TempData["BuySuccess"] != null)
+            {
+                <div class="alert alert-success text-center fw-bold shadow-sm rounded">
+                    ✅ @TempData["BuySuccess"]
+                </div>
+            }
+
+            <!-- Arama Formu -->
+            <div class="card shadow-sm border-0 mb-4">
+                <div class="card-body">
+                    <h5 class="fw-bold mb-3 text-primary">🔎 Sefer Arama</h5>
+                    <form asp-action="Index" asp-controller="Trips" method="get" class="row g-3 align-items-end">
+                        <div class="col-md-4">
+                            <label for="fromId" class="form-label fw-semibold">Kalkış</label>
+                            <select id="fromId" name="fromId" class="form-select" required>
+                                <option value="">Seçiniz</option>
+                                @foreach (var t in ViewBag.Terminals as List<WebApplication4.Models.Terminal>)
+                                {
+                                    <option value="@t.Id" selected="@(query["fromId"] == t.Id.ToString())">@t.Name</option>
+                                }
+                            </select>
+                        </div>
+
+                        <div class="col-md-4">
+                            <label for="toId" class="form-label fw-semibold">Varış</label>
+                            <select id="toId" name="toId" class="form-select" required>
+                                <option value="">Seçiniz</option>
+                                @foreach (var t in ViewBag.Terminals as List<WebApplication4.Models.Terminal>)
+                                {
+                                    <option value="@t.Id" selected="@(query["toId"] == t.Id.ToString())">@t.Name</option>
+                                }
+                            </select>
+                        </div>
+
+                        <div class="col-md-3">
+                            <label for="date" class="form-label fw-semibold">Tarih</label>
+                            <input id="date" name="date" type="date" class="form-control" required value="@query["date"]" />
+                        </div>
+
+                        <div class="col-md-1 d-grid">
+                            <button type="submit" class="btn btn-primary fw-bold">Ara</button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+
+            <!-- Seferler -->
+            <div class="card shadow-sm border-0">
+                <div class="card-header bg-gradient text-white fw-bold" style="background: linear-gradient(90deg, #004d7a, #008793, #00bf72);">
+                    📋 Uygun Seferler
+                </div>
+                <div class="card-body">
+                    @if (Model.AvailableTrips != null && Model.AvailableTrips.Any())
+                    {
+                        <table class="table table-hover align-middle text-center table-striped">
+                            <thead class="table-light">
+                                <tr>
+                                    <th>Kalkış</th>
+                                    <th>Varış</th>
+                                    <th>Saati</th>
+                                    <th>Süre</th>
+                                    <th>Fiyat</th>
+                                    <th>İşlem</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                @foreach (var trip in Model.AvailableTrips)
+                                {
+                                    <tr class="trip-row">
+                                        <td>@trip.FromTerminal?.Name</td>
+                                        <td>@trip.ToTerminal?.Name</td>
+                                        <td>@trip.DepartureDate.ToString("HH:mm")</td>
+                                        <td>@(trip.Duration?.ToString(@"hh\:mm") ?? "-")</td>
+                                        <td><span class="badge bg-success fs-6">@trip.Price.ToString("C0")</span></td>
+                                        <td>
+                                            <div class="d-flex gap-2 justify-content-center">
+                                                <form asp-action="Buy" asp-controller="Trips" method="post">
+                                                    <input type="hidden" name="tripId" value="@trip.Id" />
+                                                    <button class="btn btn-success btn-sm">Satın Al</button>
+                                                </form>
+                                                <a asp-action="Details" asp-controller="Trips" asp-route-id="@trip.Id" class="btn btn-info btn-sm">Detay</a>
+                                            </div>
+                                        </td>
+                                    </tr>
+                                }
+                            </tbody>
+                        </table>
+                    }
+                    else
+                    {
+                        <div class="alert alert-warning text-center shadow-sm rounded">
+                            ⚠️ Sefer bulunamadı. Arama kriterlerini değiştirin.
+                        </div>
+                    }
+                </div>
+            </div>
+        </div>
+
+        <!-- 🎟️ Biletlerim -->
+        <div class="tab-pane fade" id="tickets" role="tabpanel">
+            @if (Model.MyTickets != null && Model.MyTickets.Any())
+            {
+                <div class="ticket-grid">
+                    @foreach (var ticket in Model.MyTickets)
+                    {
+                        <div class="ticket-card">
+                            <div class="ticket-header">
+                                <span class="trip-no">Sefer No: @ticket.Trip.TripNo</span>
+                                <span class="purchase-date">@ticket.PurchaseDate.ToString("dd MMM yyyy HH:mm")</span>
+                            </div>
+
+                            <div class="ticket-body">
+                                <div class="route">
+                                    <span class="city">@ticket.Trip.FromTerminal?.Name</span>
+                                    <span class="arrow">→</span>
+                                    <span class="city">@ticket.Trip.ToTerminal?.Name</span>
+                                </div>
+                                <div class="time">
+                                    ⏰ @ticket.Trip.DepartureDate.ToString("HH:mm")
+                                </div>
+                                <div class="seat-info">
+                                    🪑 Koltuk: @(ticket.Seat?.SeatNumber ?? 0) <br />
+                                    💸 Fiyat: @ticket.Trip.Price.ToString("C0")
+                                </div>
+                            </div>
+
+                            <div class="ticket-footer">
+                                <form asp-action="CancelTicket" method="post" class="cancel-ticket-form">
+                                    <input type="hidden" name="ticketId" value="@ticket.Id" />
+                                    <button type="submit" class="btn btn-danger btn-sm">❌ İptal Et</button>
+                                </form>
+
+                                @* ✅  *@
+                                @if (!string.IsNullOrEmpty(ticket.QrCode))
+                                {
+                                    <img src="@Html.Raw(ticket.QrCode)" alt="QR Kod" class="qr-code-img"
+                                         data-bs-toggle="modal" data-bs-target="#qrModal"
+                                         data-qr="@Html.Raw(ticket.QrCode)" />
+                                }
+                                else
+                                {
+                                    <span class="text-muted">QR kod yok</span>
+                                }
+                            </div>
+                        </div>
+                    }
+                </div>
+            }
+            else
+            {
+                <div class="alert alert-info text-center mt-3 shadow-sm rounded">
+                    🎟️ Henüz biletin yok. Hemen bir sefer seç ve yolculuğa başla!
+                </div>
+            }
+        </div>
+    </div>
+</div>
+
+<!-- Bilet İptal Modal -->
+<div class="modal fade" id="cancelModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content shadow-lg">
+            <div class="modal-header bg-danger text-white">
+                <h5 class="modal-title">❓ Bilet İptali Onayı</h5>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Kapat"></button>
+            </div>
+            <div class="modal-body text-center">
+                Bu bileti iptal etmek istediğine emin misin?
+            </div>
+            <div class="modal-footer justify-content-center">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Vazgeç</button>
+                <button type="button" id="confirmCancelBtn" class="btn btn-danger">Evet, İptal Et</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- ✅ QR Kod Modal -->
+<div class="modal fade" id="qrModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content p-3 text-center">
+            <h5 class="fw-bold mb-3">🎟️ Bilet QR Kodu</h5>
+            <img id="qrModalImg" src="" alt="QR Kod" style="width:250px; height:250px;" />
+        </div>
+    </div>
+</div>
+
+<script>
+    document.addEventListener("DOMContentLoaded", function () {
+        let targetForm = null;
+
+        // ❌ Bilet iptal modal
+        document.querySelectorAll(".cancel-ticket-form").forEach(form => {
+            form.addEventListener("submit", function (e) {
+                e.preventDefault();
+                targetForm = form;
+                let modal = new bootstrap.Modal(document.getElementById('cancelModal'));
+                modal.show();
+            });
+        });
+
+        document.getElementById("confirmCancelBtn").addEventListener("click", function () {
+            if (targetForm) targetForm.submit();
+        });
+
+        // ✅ QR modal açma
+        var qrModal = document.getElementById('qrModal');
+        var qrImg = document.getElementById('qrModalImg');
+        qrModal.addEventListener('show.bs.modal', function (event) {
+            var img = event.relatedTarget;
+            var qrSrc = img.getAttribute('data-qr');
+            qrImg.setAttribute('src', qrSrc);
+        });
+    });
+</script>
+
+<style>
+    .ticket-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+        gap: 20px;
+    }
+
+    .ticket-card {
+        background: #fff;
+        border-radius: 16px;
+        padding: 20px;
+        box-shadow: 0 4px 20px rgba(0,0,0,0.1);
+        display: flex;
+        flex-direction: column;
+        justify-content: space-between;
+        transition: transform 0.2s ease, box-shadow 0.2s ease;
+    }
+
+        .ticket-card:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 6px 24px rgba(0,0,0,0.2);
+        }
+
+    .ticket-header {
+        display: flex;
+        justify-content: space-between;
+        font-size: 14px;
+        color: #666;
+        margin-bottom: 10px;
+    }
+
+    .ticket-body .route {
+        font-size: 18px;
+        font-weight: bold;
+        margin-bottom: 5px;
+    }
+
+    .ticket-body .arrow {
+        margin: 0 8px;
+        font-size: 20px;
+        color: #007bff;
+    }
+
+    .ticket-body .time {
+        font-size: 15px;
+        margin-bottom: 8px;
+        color: #333;
+    }
+
+    .ticket-body .seat-info {
+        font-size: 14px;
+        color: #444;
+    }
+
+    .ticket-footer {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-top: 10px;
+    }
+
+    .qr-code-img {
+        width: 70px;
+        height: 70px;
+        border: 2px solid #eee;
+        border-radius: 8px;
+        cursor: pointer;
+        transition: transform 0.2s ease;
+    }
+
+        .qr-code-img:hover {
+            transform: scale(1.1);
+        }
+</style>

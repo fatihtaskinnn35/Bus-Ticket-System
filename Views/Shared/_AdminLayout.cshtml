@@ -1,0 +1,73 @@
+﻿<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>@ViewData["Title"] - Admin Paneli</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet" />
+    <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
+
+    <style>
+        body {
+            background-color: #f5f7fa;
+        }
+
+        .sidebar {
+            height: 100vh;
+            width: 240px;
+            position: fixed;
+            top: 0;
+            left: 0;
+            background: linear-gradient(180deg, #004d7a, #008793, #00bf72);
+            color: white;
+            padding-top: 20px;
+        }
+
+            .sidebar a {
+                color: white;
+                display: block;
+                padding: 12px 20px;
+                text-decoration: none;
+                font-weight: 500;
+            }
+
+                .sidebar a:hover {
+                    background-color: rgba(255,255,255,0.15);
+                    border-radius: 6px;
+                }
+
+        .content {
+            margin-left: 240px;
+            padding: 20px;
+        }
+
+        .sidebar h4 {
+            text-align: center;
+            margin-bottom: 30px;
+            font-weight: bold;
+        }
+    </style>
+</head>
+<body>
+    <div class="sidebar">
+        <h4>⚙️ Admin Panel</h4>
+        <a asp-controller="Admin" asp-action="Index">🚌 Sefer Yönetimi</a>
+        <a asp-controller="Admin" asp-action="CreateTrip">➕ Yeni Sefer</a>
+        <a asp-controller="Users" asp-action="Index">👤 Kullanıcı Yönetimi</a>
+        <a asp-controller="Logs" asp-action="Index">📜 Log Kayıtları</a>
+        <a asp-controller="Home" asp-action="Index">🏠 Siteye Dön</a>
+        <a asp-controller="Admin" asp-action="Tickets">🎟️ Bilet Yönetimi</a>
+    </div>
+
+    <div class="content">
+        <main role="main" class="pb-3">
+            @RenderBody()
+        </main>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+
+    <!-- ✅ View’lerde Scripts section tanımlanırsa buraya gelecek -->
+    @RenderSection("Scripts", required: false)
+</body>
+</html>

@@ -1,0 +1,35 @@
+﻿@model WebApplication4.Models.Trip
+@{
+    Layout = "~/Views/Shared/_AdminLayout.cshtml";
+    ViewData["Title"] = "Sefer Sil";
+}
+
+<div class="container mt-5">
+    <div class="card shadow-lg border-0">
+        <div class="card-header bg-danger text-white fw-bold">
+            ⚠️ Sefer Silme Onayı
+        </div>
+        <div class="card-body text-center">
+            <h4 class="mb-4">Bu seferi silmek istediğine emin misin?</h4>
+
+            <div class="alert alert-warning fw-bold shadow-sm">
+                <p>📌 <strong>Sefer No:</strong> @Model.TripNo</p>
+                <p>🚌 <strong>Kalkış:</strong> @Model.Origin?.Name</p>
+                <p>🎯 <strong>Varış:</strong> @Model.Destination?.Name</p>
+                <p>🕒 <strong>Kalkış Tarihi:</strong> @Model.Departure.ToString("dd.MM.yyyy HH:mm")</p>
+                <p>💰 <strong>Fiyat:</strong> @Model.Price.ToString("C0")</p>
+            </div>
+
+            <form asp-action="DeleteTrip" method="post" class="d-inline">
+                @Html.AntiForgeryToken()
+                <input type="hidden" asp-for="Id" />
+                <button type="submit" class="btn btn-danger btn-lg px-4"
+                        onclick="return confirm('Bu seferi silmek istediğine emin misin?');">
+                    🗑️ Evet, Sil
+                </button>
+            </form>
+
+            <a asp-action="Index" class="btn btn-secondary btn-lg px-4 ms-2">❌ Vazgeç</a>
+        </div>
+    </div>
+</div>

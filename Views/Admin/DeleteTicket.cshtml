@@ -1,0 +1,30 @@
+﻿@model WebApplication4.Models.Ticket
+@{
+    Layout = "~/Views/Shared/_AdminLayout.cshtml";
+    ViewData["Title"] = "Bilet Sil";
+}
+
+<div class="container mt-5">
+    <div class="card shadow-lg border-0">
+        <div class="card-header bg-danger text-white fw-bold">
+            ⚠️ Bilet Silme Onayı
+        </div>
+        <div class="card-body text-center">
+            <h4 class="mb-4">Bu bileti silmek istediğine emin misin?</h4>
+
+            <div class="alert alert-warning fw-bold">
+                <p>🎟️ <strong>Bilet Id:</strong> @Model.Id</p>
+                <p>👤 <strong>Kullanıcı:</strong> @Model.User?.Email</p>
+                <p>🚌 <strong>Sefer:</strong> @Model.Trip?.TripNo</p>
+                <p>🪑 <strong>Koltuk:</strong> @Model.Seat?.SeatNumber</p>
+                <p>💰 <strong>Fiyat:</strong> @Model.Trip?.Price.ToString("C0")</p>
+            </div>
+
+            <form asp-action="DeleteTicket" method="post" class="d-inline">
+                <input type="hidden" asp-for="Id" />
+                <button type="submit" class="btn btn-danger btn-lg px-4">🗑️ Evet, Sil</button>
+            </form>
+            <a asp-action="Tickets" class="btn btn-secondary btn-lg px-4 ms-2">❌ Vazgeç</a>
+        </div>
+    </div>
+</div>

@@ -1,0 +1,200 @@
+﻿@model WebApplication4.Models.Account.RegisterViewModel
+@{
+    ViewData["Title"] = "Kayıt Ol";
+}
+
+<style>
+    .register-page {
+        background-color: #e53935; /* 🔴 Kırmızı arka plan */
+        min-height: 100vh;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    }
+
+    .auth-card {
+        background-color: rgba(255, 255, 255, 0.96);
+        border-radius: 16px;
+        padding: 40px;
+        max-width: 460px;
+        width: 100%;
+        box-shadow: 0 10px 40px rgba(0, 0, 0, 0.3);
+    }
+
+    .brand {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 20px;
+    }
+
+    .logo {
+        font-size: 32px;
+    }
+
+    .title h1 {
+        margin: 0;
+        font-size: 24px;
+    }
+
+    .title p {
+        margin: 0;
+        font-size: 14px;
+        color: #444;
+    }
+
+    .welcome h2 {
+        font-size: 20px;
+        margin-bottom: 5px;
+    }
+
+    .welcome p {
+        margin-bottom: 20px;
+        color: #555;
+    }
+
+    .form-group {
+        margin-bottom: 20px;
+    }
+
+    .input-wrap {
+        position: relative;
+    }
+
+        .input-wrap .icon {
+            position: absolute;
+            top: 50%;
+            left: 10px;
+            transform: translateY(-50%);
+        }
+
+        .input-wrap input {
+            width: 100%;
+            padding: 10px 10px 10px 30px;
+            border-radius: 30px; /* 🔄 Yuvarlak input */
+            border: 1px solid #ccc;
+        }
+
+    .field-error {
+        color: red;
+        font-size: 13px;
+    }
+
+    .btn-primary {
+        width: 100%;
+        background-color: #c62828;
+        color: white;
+        padding: 12px;
+        border: none;
+        border-radius: 30px;
+        font-weight: bold;
+        cursor: pointer;
+        transition: background-color 0.3s ease;
+    }
+
+        .btn-primary:hover {
+            background-color: #b71c1c;
+        }
+
+    .signup {
+        text-align: center;
+        margin-top: 20px;
+    }
+</style>
+
+<section class="register-page">
+    <div class="auth-card">
+        <div class="brand">
+            <div class="logo">🚌</div>
+            <div class="title">
+                <h1>Otobüs</h1>
+                <p>Aramıza katıl ✨</p>
+            </div>
+            <button id="themeToggle" class="btn-ghost" type="button" aria-label="Tema değiştir">🌗</button>
+        </div>
+
+        <div class="welcome">
+            <h2>Yeni hesap oluştur</h2>
+            <p class="muted">2 dakikada hazırsın.</p>
+        </div>
+
+        @if (!ViewData.ModelState.IsValid)
+        {
+            <div class="alert">
+                @Html.ValidationSummary(excludePropertyErrors: true, message: "Formda hatalar var.")
+            </div>
+        }
+
+        <form method="post" asp-action="Register" asp-controller="Account" novalidate>
+            @Html.AntiForgeryToken()
+
+            <!-- Ad -->
+            <div class="form-group">
+                <label asp-for="FirstName">Ad</label>
+                <div class="input-wrap">
+                    <input asp-for="FirstName" placeholder="Adın" />
+                </div>
+                <span class="field-error" asp-validation-for="FirstName"></span>
+            </div>
+
+            <!-- Soyad -->
+            <div class="form-group">
+                <label asp-for="LastName">Soyad</label>
+                <div class="input-wrap">
+                    <input asp-for="LastName" placeholder="Soyadın" />
+                </div>
+                <span class="field-error" asp-validation-for="LastName"></span>
+            </div>
+
+            <!-- Kullanıcı adı -->
+            <div class="form-group">
+                <label asp-for="UserName">Kullanıcı adı</label>
+                <div class="input-wrap">
+                    <input asp-for="UserName" placeholder="fatih_06" />
+                </div>
+                <span class="field-error" asp-validation-for="UserName"></span>
+            </div>
+
+            <!-- E-posta -->
+            <div class="form-group">
+                <label asp-for="Email">E-posta</label>
+                <div class="input-wrap">
+                    <span class="icon">@("@")</span>
+                    <input asp-for="Email" type="email" placeholder="ornek@mail.com" />
+                </div>
+                <span class="field-error" asp-validation-for="Email"></span>
+            </div>
+
+            <!-- Parola -->
+            <div class="form-group">
+                <label asp-for="Password">Parola</label>
+                <div class="input-wrap">
+                    <span class="icon">🔒</span>
+                    <input asp-for="Password" type="password" placeholder="••••••••" id="Password" />
+                </div>
+                <span class="field-error" asp-validation-for="Password"></span>
+            </div>
+
+            <!-- Parola (tekrar) -->
+            <div class="form-group">
+                <label asp-for="ConfirmPassword">Parola (tekrar)</label>
+                <div class="input-wrap">
+                    <span class="icon">🔒</span>
+                    <input asp-for="ConfirmPassword" type="password" placeholder="••••••••" id="ConfirmPassword" />
+                </div>
+                <span class="field-error" asp-validation-for="ConfirmPassword"></span>
+            </div>
+
+            <button class="btn-primary" type="submit">Kayıt Ol</button>
+        </form>
+
+        <p class="signup">
+            Zaten hesabın var mı? <a class="link" asp-controller="Account" asp-action="Login">Giriş yap</a>
+        </p>
+    </div>
+</section>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

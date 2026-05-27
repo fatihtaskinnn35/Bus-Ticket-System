@@ -1,0 +1,123 @@
+﻿@model WebApplication4.Models.TripSeatViewModel
+
+@{
+    ViewData["Title"] = "Koltuk Seçimi";
+}
+
+<div class="container mt-4">
+    <h2 class="mb-3">🚌 @Model.TripNo - Koltuk Seçimi</h2>
+    <p>🚏 Kalkış: @Model.Trip?.Origin?.Name</p>
+    <p>🎯 Varış: @Model.Trip?.Destination?.Name</p>
+
+    <!-- 2+1 koltuk düzeni -->
+    <div class="bus-layout">
+        @foreach (var seat in Model.Seats)
+        {
+            <form asp-action="BuySeat" method="post" class="seat-form">
+                <input type="hidden" name="tripId" value="@Model.TripId" />
+                <input type="hidden" name="seatId" value="@seat.Id" />
+
+                <div class="seat-box">
+                    <button type="submit"
+                            class="seat-btn @(seat.IsBooked ? (seat.Gender == "M" ? "male" : "female") : "available")"
+                            @(seat.IsBooked ? "disabled" : "")>
+                        @if (seat.IsBooked)
+                        {
+                            if (seat.Gender == "M")
+                            {
+                                <span>👨</span>
+                            }
+                            else if (seat.Gender == "F")
+                            {
+                                <span>👩</span>
+                            }
+                        }
+                        else
+                        {
+                            @seat.SeatNumber
+                        }
+                    </button>
+
+                    @if (!seat.IsBooked)
+                    {
+                        <div class="gender-choice">
+                            <label>
+                                <input type="radio" name="gender" value="M" required /> 👨
+                            </label>
+                            <label>
+                                <input type="radio" name="gender" value="F" /> 👩
+                            </label>
+                        </div>
+                    }
+                </div>
+            </form>
+        }
+    </div>
+
+    <div class="mt-3 text-center">
+        <span class="badge bg-success">Boş</span>
+        <span class="badge bg-primary">👨 Erkek</span>
+        <span class="badge bg-pink">👩 Kadın</span>
+    </div>
+
+    <a asp-action="Index" class="btn btn-outline-dark mt-4">← Geri Dön</a>
+</div>
+
+<style>
+    .bus-layout {
+        display: grid;
+        grid-template-columns: repeat(4, 80px);
+        gap: 15px;
+        justify-content: center;
+        margin: 30px auto;
+    }
+
+    .seat-form {
+        text-align: center;
+    }
+
+    .seat-box {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+    }
+
+    .seat-btn {
+        width: 60px;
+        height: 60px;
+        border-radius: 12px;
+        font-weight: bold;
+        border: none;
+        cursor: pointer;
+        font-size: 20px;
+        margin-bottom: 5px;
+    }
+
+    /* Koltuk durumları */
+    .available {
+        background-color: #28a745;
+        color: white;
+    }
+
+    .male {
+        background-color: #007bff;
+        color: white;
+    }
+
+    .female {
+        background-color: #e83e8c;
+        color: white;
+    }
+
+    .gender-choice {
+        display: flex;
+        justify-content: center;
+        gap: 5px;
+        font-size: 18px;
+    }
+
+    /* koridor boşluğu */
+    .bus-layout > :nth-child(4n+2) {
+        visibility: hidden;
+    }
+</style>

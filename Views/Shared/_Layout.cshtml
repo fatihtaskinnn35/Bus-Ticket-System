@@ -1,0 +1,186 @@
+﻿@using System.Security.Claims
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>@ViewData["Title"] - WebApplication4</title>
+
+    <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
+    <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/WebApplication4.styles.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/css/login.css" />
+    <link rel="stylesheet" href="~/css/trips.css" />
+
+    <!-- ✅ Notify.js CDN -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/notify/0.4.2/notify.min.css" />
+</head>
+<body>
+    <!-- 🌙 Tema Butonu -->
+    <button onclick="toggleDarkMode()"
+            style="position: fixed; top: 1rem; right: 1rem; z-index: 999;"
+            class="btn btn-sm btn-dark">
+        🌙 Tema
+    </button>
+
+    <!-- 🔝 NAVBAR -->
+    <header>
+        <nav class="navbar navbar-expand-lg navbar-dark bg-dark fixed-top shadow">
+            <div class="container-fluid">
+                <!-- Logo -->
+                <a class="navbar-brand fw-bold" asp-controller="Home" asp-action="Index">🚌 Otobüs Ara</a>
+
+                <!-- Hamburger Menü -->
+                <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav"
+                        aria-controls="navbarNav" aria-expanded="false" aria-label="Menüyü Aç">
+                    <span class="navbar-toggler-icon"></span>
+                </button>
+
+                <!-- Menü İçeriği -->
+                <div class="collapse navbar-collapse" id="navbarNav">
+                    <ul class="navbar-nav ms-auto mb-2 mb-lg-0">
+                        <li class="nav-item">
+                            <a class="nav-link" asp-controller="Home" asp-action="Index">🏠 Ana Sayfa</a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link" asp-controller="Home" asp-action="About">ℹ️ Hakkımızda</a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link" asp-controller="Home" asp-action="Contact">📞 İletişim</a>
+                        </li>
+
+                        <!-- Kullanıcıya göre Login/Logout -->
+                        @if (User?.Identity?.IsAuthenticated ?? false)
+                        {
+                            var first = User.FindFirst(ClaimTypes.GivenName)?.Value;
+                            var name = !string.IsNullOrWhiteSpace(first) ? first : (User.Identity?.Name ?? "");
+
+                            <li class="nav-item d-flex align-items-center text-light ms-3">
+                                Hoş geldin, <strong class="ms-1">@name</strong>
+                            </li>
+
+                            <!-- ✅ Log Kayıtları sekmesi sadece Admin'e -->
+                            @if (User.IsInRole("Admin"))
+                            {
+                                <li class="nav-item">
+                                    <a class="nav-link text-warning fw-bold" asp-controller="Logs" asp-action="Index">📜 Log Kayıtları</a>
+                                </li>
+                            }
+
+                            <li class="nav-item">
+                                <form asp-controller="Account" asp-action="Logout" method="post" class="d-inline">
+                                    @Html.AntiForgeryToken()
+                                    <button type="submit" class="btn btn-link nav-link text-danger">🚪 Çıkış</button>
+                                </form>
+                            </li>
+                        }
+                        else
+                        {
+                            <li class="nav-item">
+                                <!-- Tek link: Giriş / Kayıt Ol -->
+                                <a class="nav-link" asp-controller="Account" asp-action="Login">🔑 Giriş / 📝 Kayıt Ol</a>
+                            </li>
+                        }
+                    </ul>
+                </div>
+            </div>
+        </nav>
+    </header>
+
+    <!-- Navbar yüksekliği kadar boşluk -->
+    <div style="padding-top:80px;"></div>
+
+    <!-- İçerik -->
+    <div class="container">
+        <main role="main" class="pb-3">
+            @RenderBody()
+        </main>
+    </div>
+
+    <!-- ✅ Cancel Confirmation Modal (Global) -->
+    <div class="modal fade" id="cancelModal" tabindex="-1" aria-labelledby="cancelModalLabel" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content">
+                <div class="modal-header bg-danger text-white">
+                    <h5 class="modal-title" id="cancelModalLabel">Bilet İptali</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Kapat"></button>
+                </div>
+                <div class="modal-body">
+                    Bu bileti iptal etmek istediğine emin misin? 🤔
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Vazgeç</button>
+                    <button type="button" class="btn btn-danger" id="confirmCancelBtn">Evet, İptal Et</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Scripts -->
+    <script src="~/lib/jquery/dist/jquery.min.js"></script>
+    <script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="~/js/site.js" asp-append-version="true"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/notify/0.4.2/notify.min.js"></script>
+
+    <!-- 🌙 Tema Script -->
+    <script>
+        function toggleDarkMode() {
+            document.body.classList.toggle("dark-mode");
+            localStorage.setItem("theme", document.body.classList.contains("dark-mode") ? "dark" : "light");
+        }
+
+        window.onload = () => {
+            if (localStorage.getItem("theme") === "dark") {
+                document.body.classList.add("dark-mode");
+            }
+        }
+
+        // ✅ Notify + Modal Script
+        document.addEventListener("DOMContentLoaded", function () {
+            let targetForm = null;
+
+            // 🎟️ Bilet iptal formları
+            document.querySelectorAll(".cancel-ticket-form").forEach(form => {
+                form.addEventListener("submit", function (e) {
+                    e.preventDefault();
+                    targetForm = form;
+                    let modal = new bootstrap.Modal(document.getElementById('cancelModal'));
+                    modal.show();
+                });
+            });
+
+            // ✅ Onay butonuna basınca toast + submit
+            document.getElementById("confirmCancelBtn")?.addEventListener("click", function () {
+                if (targetForm) {
+                    $.notify("Bilet iptal edildi ✅", {
+                        className: "success",
+                        position: "top right",
+                        autoHideDelay: 2500
+                    });
+
+                    setTimeout(() => {
+                        targetForm.submit();
+                    }, 1200);
+                }
+            });
+        });
+    </script>
+
+    <!-- ✅ SignalR Session Management -->
+    <script src="~/lib/microsoft/signalr/dist/browser/signalr.js"></script>
+    <script>
+        const connection = new signalR.HubConnectionBuilder()
+            .withUrl("/sessionHub")
+            .build();
+
+        connection.on("SessionExpired", function () {
+            alert("⚠️ Oturum başka bir cihazda açıldı. Çıkış yapıyorsunuz...");
+            window.location.href = "/Account/Login"; // otomatik login sayfasına yönlendir
+        });
+
+        connection.start().catch(err => console.error(err));
+    </script>
+
+    @await RenderSectionAsync("Scripts", required: false)
+</body>
+</html>

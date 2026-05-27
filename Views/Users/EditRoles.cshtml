@@ -1,0 +1,31 @@
+﻿@model WebApplication4.Models.EditUserRolesViewModel
+@{
+    Layout = "~/Views/Shared/_AdminLayout.cshtml";
+    ViewData["Title"] = "Rol Düzenle";
+}
+
+<div class="container mt-4">
+    <h2 class="mb-3">👤 @Model.Email için Roller</h2>
+
+    <form asp-action="EditRoles" method="post" class="card p-4 shadow-sm border-0">
+        @Html.AntiForgeryToken()
+        <input type="hidden" asp-for="UserId" />
+
+        <div class="mb-3">
+            <label class="form-label fw-bold">Roller</label>
+            @foreach (var role in Model.AllRoles)
+            {
+                <div class="form-check">
+                    <input class="form-check-input" type="checkbox"
+                           name="SelectedRoles"
+                           value="@role"
+                           @(Model.SelectedRoles.Contains(role) ? "checked" : "") />
+                    <label class="form-check-label">@role</label>
+                </div>
+            }
+        </div>
+
+        <button type="submit" class="btn btn-primary fw-bold">💾 Kaydet</button>
+        <a asp-action="Index" class="btn btn-secondary fw-bold ms-2">❌ Vazgeç</a>
+    </form>
+</div>

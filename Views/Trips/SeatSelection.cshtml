@@ -1,0 +1,32 @@
+﻿@model WebApplication4.Models.TripSeatViewModel
+@{
+    ViewData["Title"] = "Koltuk Seçimi";
+}
+
+<div class="container mt-4">
+    <h2 class="mb-4">🪑 Koltuk Seçimi - Sefer @Model.Trip.TripNo</h2>
+
+    <div class="mb-3">
+        <strong>Kalkış:</strong> @Model.Trip.Origin.City (@Model.Trip.Origin.Name) <br />
+        <strong>Varış:</strong> @Model.Trip.Destination.City (@Model.Trip.Destination.Name) <br />
+        <strong>Tarih:</strong> @Model.Trip.Departure.ToString("dd.MM.yyyy HH:mm")
+    </div>
+
+    <form asp-action="SelectSeat" method="post">
+        <input type="hidden" name="TripId" value="@Model.Trip.Id" />
+        <div class="row">
+            @foreach (var seat in Model.Seats)
+            {
+                var seatClass = seat.IsBooked ? "btn-danger" : "btn-success";
+                var disabled = seat.IsBooked ? "disabled" : "";
+
+                <div class="col-1 m-1">
+                    <button type="submit" name="seatNumber" value="@seat.SeatNumber"
+                            class="btn @seatClass" style="width: 50px;" @disabled>
+                        @seat.SeatNumber
+                    </button>
+                </div>
+            }
+        </div>
+    </form>
+</div>

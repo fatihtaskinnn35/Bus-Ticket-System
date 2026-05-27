@@ -1,0 +1,89 @@
+﻿@{
+    ViewData["Title"] = "Hakkımızda";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+
+<div class="about-banner">
+    <h1>🚌 Fatih Express</h1>
+    <p class="tagline">Türkiye’nin dört bir yanına güvenli, konforlu ve ekonomik seyahat.</p>
+</div>
+
+<div class="about-section">
+    <div class="about-box">
+        <h2>🚀 Misyonumuz</h2>
+        <p>Yolcularımıza hızlı, güvenli ve konforlu bir seyahat deneyimi sunmak.</p>
+    </div>
+    <div class="about-box">
+        <h2>🌍 Vizyonumuz</h2>
+        <p>Türkiye'nin en yenilikçi ve ulaşılabilir otobüs firması olmak.</p>
+    </div>
+    <div class="about-box">
+        <h2>🤝 Değerlerimiz</h2>
+        <ul>
+            <li>Güvenlik</li>
+            <li>Müşteri Memnuniyeti</li>
+            <li>Şeffaflık</li>
+            <li>Yenilikçilik</li>
+        </ul>
+    </div>
+</div>
+
+<style>
+    .about-banner {
+        background: linear-gradient(135deg, #004466, #0088aa);
+        color: white;
+        text-align: center;
+        padding: 40px 20px;
+        border-radius: 12px;
+        margin-bottom: 30px;
+    }
+
+        .about-banner h1 {
+            font-size: 3rem;
+            margin-bottom: 10px;
+        }
+
+        .about-banner .tagline {
+            font-size: 1.2rem;
+            font-weight: 300;
+        }
+
+    .about-section {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 20px;
+        justify-content: center;
+    }
+
+    .about-box {
+        background: #f8f9fa;
+        padding: 20px;
+        border-radius: 10px;
+        width: 300px;
+        box-shadow: 0 4px 10px rgba(0, 0, 0, 0.1);
+        transition: transform 0.3s ease;
+    }
+
+        .about-box:hover {
+            transform: translateY(-5px);
+        }
+
+        .about-box h2 {
+            font-size: 1.5rem;
+            margin-bottom: 10px;
+            color: #004466;
+        }
+
+        .about-box p, .about-box ul {
+            font-size: 1rem;
+            color: #333;
+        }
+
+        .about-box ul {
+            padding-left: 20px;
+        }
+
+        .about-box li {
+            margin-bottom: 5px;
+        }
+</style>

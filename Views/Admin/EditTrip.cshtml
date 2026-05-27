@@ -1,0 +1,77 @@
+﻿@model WebApplication4.Models.Trip
+@{
+    Layout = "~/Views/Shared/_AdminLayout.cshtml";
+    ViewData["Title"] = "Sefer Güncelle";
+}
+
+<div class="container mt-4">
+    <h2 class="mb-3">✏️ Sefer Güncelle</h2>
+
+    <!-- 🔔 Başarı mesajı -->
+    @if (TempData["SuccessMessage"] != null)
+    {
+        <div class="alert alert-success fw-bold text-center shadow-sm rounded">
+            ✅ @TempData["SuccessMessage"]
+        </div>
+    }
+
+    <!-- ❗ Sadece model property hatalarını göster -->
+    <div asp-validation-summary="ModelOnly" class="alert alert-danger"></div>
+
+    <form asp-action="EditTrip" asp-controller="Admin" method="post" class="card p-4 shadow-sm border-0">
+        @Html.AntiForgeryToken()
+        <input type="hidden" asp-for="Id" />
+
+        <div class="mb-3">
+            <label class="form-label fw-bold">Sefer No</label>
+            <input asp-for="TripNo" class="form-control" />
+            <span asp-validation-for="TripNo" class="text-danger"></span>
+        </div>
+
+        <div class="row">
+            <div class="col-md-6 mb-3">
+                <label class="form-label fw-bold">Kalkış Terminali</label>
+                <select asp-for="OriginId" asp-items="ViewBag.Terminals" class="form-select"></select>
+                <span asp-validation-for="OriginId" class="text-danger"></span>
+            </div>
+
+            <div class="col-md-6 mb-3">
+                <label class="form-label fw-bold">Varış Terminali</label>
+                <select asp-for="DestinationId" asp-items="ViewBag.Terminals" class="form-select"></select>
+                <span asp-validation-for="DestinationId" class="text-danger"></span>
+            </div>
+        </div>
+
+        <div class="row">
+            <div class="col-md-6 mb-3">
+                <label class="form-label fw-bold">Kalkış Zamanı</label>
+                <input asp-for="Departure" type="datetime-local" class="form-control"
+                       value="@Model.Departure.ToString("yyyy-MM-ddTHH:mm")" />
+                <span asp-validation-for="Departure" class="text-danger"></span>
+            </div>
+
+            <div class="col-md-6 mb-3">
+                <label class="form-label fw-bold">Varış Zamanı</label>
+                <input asp-for="Arrival" type="datetime-local" class="form-control"
+                       value="@Model.Arrival.ToString("yyyy-MM-ddTHH:mm")" />
+                <span asp-validation-for="Arrival" class="text-danger"></span>
+            </div>
+        </div>
+
+        <div class="mb-3">
+            <label class="form-label fw-bold">Fiyat</label>
+            <input asp-for="Price" type="number" step="0.01" class="form-control" />
+            <span asp-validation-for="Price" class="text-danger"></span>
+        </div>
+
+        <div class="d-flex justify-content-between mt-3">
+            <button type="submit" class="btn btn-warning fw-bold">💾 Güncelle</button>
+            <a asp-action="Index" asp-controller="Admin" class="btn btn-secondary fw-bold">❌ İptal</a>
+        </div>
+    </form>
+</div>
+
+@section Scripts {
+    <!-- ✅ Client-side validation için -->
+    <partial name="_ValidationScriptsPartial" />
+}

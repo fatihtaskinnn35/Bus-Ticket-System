@@ -1,0 +1,195 @@
+/* ===============================
+   Genel Ayarlar
+================================ */
+html {
+    font-size: 14px;
+    position: relative;
+    min-height: 100%;
+}
+
+@media (min-width: 768px) {
+    html {
+        font-size: 16px;
+    }
+}
+
+body {
+    margin-bottom: 60px;
+    font-family: "Segoe UI", Roboto, sans-serif;
+    line-height: 1.6;
+    background-color: var(--bg);
+    color: var(--text);
+    transition: background 0.3s ease, color 0.3s ease;
+}
+
+/* ===============================
+   Light / Dark Mode
+================================ */
+:root {
+    --text: #0d1b2a;
+    --bg: #ffffff;
+    --card: #f8f9fa;
+    --accent: #258cfb;
+}
+
+html.dark-mode {
+    --text: #e8eefc;
+    --bg: #121212;
+    --card: #1e1e1e;
+    --accent: #4dabf7;
+}
+
+/* ===============================
+   Form & Input
+================================ */
+.form-floating > .form-control::placeholder {
+    color: var(--bs-secondary-color);
+    text-align: end;
+}
+
+.form-floating > .form-control:focus::placeholder {
+    text-align: start;
+}
+
+.btn:focus,
+.btn:active:focus,
+.btn-link.nav-link:focus,
+.form-control:focus,
+.form-check-input:focus {
+    box-shadow: 0 0 0 0.1rem white, 0 0 0 0.25rem var(--accent);
+    outline: none;
+}
+
+/* ===============================
+   Navbar
+================================ */
+.navbar {
+    background: linear-gradient(90deg, #004d7a, #008793, #00bf72);
+    box-shadow: 0 2px 10px rgba(0, 0, 0, 0.25);
+}
+
+    .navbar .navbar-brand {
+        font-weight: 700;
+        color: #fff !important;
+        letter-spacing: 1px;
+        margin-right: auto;
+    }
+
+    .navbar .nav-link {
+        color: #fff !important;
+        font-weight: 500;
+        margin: 0 8px;
+        transition: color 0.2s ease;
+    }
+
+        .navbar .nav-link:hover {
+            color: #ffd700 !important;
+            text-decoration: underline;
+        }
+
+.nav-welcome {
+    font-weight: 600;
+}
+
+/* ===============================
+   Tablo
+================================ */
+thead th {
+    color: var(--text);
+    font-weight: bold;
+}
+
+tbody tr:hover {
+    background: color-mix(in srgb, var(--card) 90%, var(--accent));
+    color: var(--text);
+}
+
+/* ===============================
+   Ticket Card
+================================ */
+.ticket-card {
+    background-color: var(--card);
+    border: 1px solid rgba(0,0,0,0.1);
+    padding: 1rem;
+    border-radius: 12px;
+    margin-bottom: 1rem;
+    color: var(--text);
+    transition: all 0.3s ease;
+    box-shadow: 0 2px 6px rgba(0,0,0,0.08);
+}
+
+    .ticket-card:hover {
+        transform: translateY(-4px);
+        box-shadow: 0 6px 16px rgba(0,0,0,0.15);
+    }
+
+    .ticket-card p {
+        margin: 0.3rem 0;
+    }
+
+/* ===============================
+   Auth Card (Login/Register)
+================================ */
+.container .auth .card {
+    background: var(--card);
+    border-radius: 12px;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+    padding: 1.5rem;
+    transition: transform 0.2s ease;
+}
+
+    .container .auth .card:hover {
+        transform: scale(1.01);
+    }
+
+    .container .auth .card h2 {
+        margin: 0 0 8px 0;
+        font-weight: 600;
+        color: var(--text);
+    }
+
+    .container .auth .card p.muted {
+        margin-bottom: 12px;
+        font-size: 0.9rem;
+        color: gray;
+    }
+
+    .container .auth .card form {
+        margin: 0;
+    }
+
+    .container .auth .card .form-row {
+        gap: 10px;
+    }
+
+    .container .auth .card .actions {
+        margin: 10px 0;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+    }
+
+/* ===============================
+   Company Banner
+================================ */
+.company-banner {
+    background: linear-gradient(90deg, #004d7a, #008793, #00bf72);
+    color: white;
+    padding: 2rem 1.5rem;
+    border-radius: 12px;
+    text-align: center;
+    margin-bottom: 2rem;
+    box-shadow: 0 6px 14px rgba(0,0,0,0.25);
+}
+
+    .company-banner h1 {
+        margin-bottom: 0.5rem;
+        font-size: 2.2rem;
+        font-weight: 700;
+        letter-spacing: 1px;
+    }
+
+    .company-banner p {
+        font-size: 1.1rem;
+        font-style: italic;
+    }

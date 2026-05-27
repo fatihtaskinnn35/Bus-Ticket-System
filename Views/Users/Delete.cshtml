@@ -1,0 +1,29 @@
+﻿@model Microsoft.AspNetCore.Identity.IdentityUser
+@{
+    Layout = "~/Views/Shared/_AdminLayout.cshtml";
+    ViewData["Title"] = "Kullanıcı Sil";
+}
+
+<div class="container mt-5">
+    <div class="card shadow-lg">
+        <div class="card-header bg-danger text-white fw-bold">
+            ⚠️ Kullanıcı Silme Onayı
+        </div>
+        <div class="card-body text-center">
+            <h4 class="mb-4">Bu kullanıcıyı silmek istediğine emin misin?</h4>
+
+            <div class="alert alert-warning fw-bold">
+                <p>📧 <strong>Email:</strong> @Model.Email</p>
+                <p>👤 <strong>UserName:</strong> @Model.UserName</p>
+                <p>🆔 <strong>Id:</strong> @Model.Id</p>
+            </div>
+
+            <form asp-action="Delete" method="post" class="d-inline">
+                @Html.AntiForgeryToken()
+                <input type="hidden" asp-for="Id" />
+                <button type="submit" class="btn btn-danger btn-lg px-4">🗑️ Evet, Sil</button>
+            </form>
+            <a asp-action="Index" class="btn btn-secondary btn-lg px-4 ms-2">❌ Vazgeç</a>
+        </div>
+    </div>
+</div>

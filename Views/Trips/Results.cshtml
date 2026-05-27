@@ -1,0 +1,41 @@
+﻿@model List<WebApplication4.Models.Trip>
+@{
+    ViewData["Title"] = "Sefer Sonuçları";
+}
+<h2>@ViewData["Title"]</h2>
+<hr />
+@if (!Model.Any())
+{
+    <div class="alert alert-warning">Uygun sefer bulunamadı.</div>
+}
+else
+{
+    <table class="table table-striped">
+        <thead>
+            <tr>
+                <th>No</th>
+                <th>Kalkış</th>
+                <th>Varış</th>
+                <th>Kalkış Saati</th>
+                <th>Varış Saati</th>
+                <th>Fiyat</th>
+                <th></th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var t in Model)
+            {
+                <tr>
+                    <td>@t.TripNo</td>
+                    <td>@t.Origin.City</td>
+                    <td>@t.Destination.City</td>
+                    <td>@t.Departure:HH\\:mm</td>
+                    <td>@t.Arrival:HH\\:mm</td>
+                    <td>@t.Price.ToString("C0")</td>
+                    <td><a class="btn btn-sm btn-primary" asp-action="Details" asp-route-id="@t.Id">Detay</a></td>
+                </tr>
+            }
+        </tbody>
+    </table>
+}
+<a class="btn btn-link" asp-action="Index">Yeni Arama</a>

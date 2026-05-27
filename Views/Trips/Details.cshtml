@@ -1,0 +1,50 @@
+﻿@model WebApplication4.Models.TripDetailsViewModel
+
+@{
+    ViewData["Title"] = "Sefer Detayı";
+}
+
+<div class="container mt-5">
+    <div class="card">
+        <div class="card-body">
+            <h2 class="card-title">🚌 Sefer No: @Model.TripNo</h2>
+            <hr />
+            <ul class="list-group list-group-flush mb-4">
+                <li class="list-group-item">
+                    <strong>Kalkış:</strong> @Model.From
+                </li>
+                <li class="list-group-item">
+                    <strong>Varış:</strong> @Model.To
+                </li>
+                <li class="list-group-item">
+                    <strong>Kalkış Saati:</strong> @Model.Departure.ToString("dd.MM.yyyy HH:mm")
+                </li>
+                <li class="list-group-item">
+                    <strong>Varış Saati:</strong> @Model.Arrival.ToString("dd.MM.yyyy HH:mm")
+                </li>
+                <li class="list-group-item">
+                    <strong>Süre:</strong> @Model.Duration?.ToString(@"hh\:mm")
+                </li>
+                <li class="list-group-item">
+                    <strong>Fiyat:</strong> @Model.Price.ToString("C0")
+                </li>
+                <li class="list-group-item">
+                    <strong>Boş Koltuk Sayısı:</strong> @Model.AvailableSeats
+                </li>
+            </ul>
+
+            <form asp-action="Buy" method="post">
+                <input type="hidden" name="tripId" value="@Model.TripNo" />
+                <button type="submit" class="btn btn-success">🎟️ Bileti Satın Al</button>
+                <a asp-action="ChooseSeat" asp-controller="Trips" asp-route-Id="@Model.TripId" class="btn btn-warning btn-sm">
+                    🪑 Koltuk Seç
+                </a>
+
+                    🪑 Koltuk Seç
+                </a>
+
+                <a asp-action="Index" class="btn btn-secondary ms-2">← Geri Dön</a>
+            </form>
+        </div>
+    </div>
+</div>

@@ -1,0 +1,65 @@
+﻿@model WebApplication4.Controllers.DashboardViewModel
+
+<div class="container mt-5">
+    <h2 class="text-center mb-4">📊 Kullanıcı Giriş/Çıkış Dashboard</h2>
+
+    <!-- Grafik -->
+    <canvas id="loginChart" height="100"></canvas>
+
+    <!-- Kullanıcı Bazlı Tablo -->
+    <h3 class="mt-5">👥 Kullanıcı Bazlı Giriş/Çıkış</h3>
+    <table class="table table-striped text-center">
+        <thead>
+            <tr>
+                <th>Kullanıcı</th>
+                <th>Giriş Sayısı</th>
+                <th>Çıkış Sayısı</th>
+                <th>Son Giriş Zamanı</th>
+                <th>Son Çıkış Zamanı</th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var u in Model.UserStats)
+            {
+                <tr>
+                    <td>@u.UserEmail</td>
+                    <td>@u.TotalLogins</td>
+                    <td>@u.TotalLogouts</td>
+                    <td>
+                        @(u.LastLogin == DateTime.MinValue
+                                            ? "-"
+                                            : u.LastLogin.ToString("yyyy-MM-dd HH:mm"))
+                <td>@(u.LastLogout == DateTime.MinValue ? "-" : u.LastLogout.ToString("yyyy-MM-dd HH:mm"))</td>
+                </td>
+            </tr>
+                        }
+        </tbody>
+    </table>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script>
+    var labels = @Html.Raw(Newtonsoft.Json.JsonConvert.SerializeObject(Model.LoginStats.Select(x => x.Day)));
+    var loginData = @Html.Raw(Newtonsoft.Json.JsonConvert.SerializeObject(Model.LoginStats.Select(x => x.Logins)));
+    var logoutData = @Html.Raw(Newtonsoft.Json.JsonConvert.SerializeObject(Model.LoginStats.Select(x => x.Logouts)));
+
+    var ctx = document.getElementById('loginChart').getContext('2d');
+    var chart = new Chart(ctx, {
+        type: 'bar',
+        data: {
+            labels: labels,
+            datasets: [
+                {
+                    label: 'Logins',
+                    data: loginData,
+                    backgroundColor: 'rgba(75, 192, 192, 0.7)'
+                },
+                {
+                    label: 'Logouts',
+                    data: logoutData,
+                    backgroundColor: 'rgba(255, 99, 132, 0.7)'
+                }
+            ]
+        }
+    });
+</script>

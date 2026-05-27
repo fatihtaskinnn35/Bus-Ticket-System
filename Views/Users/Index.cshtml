@@ -1,0 +1,69 @@
+﻿@model IEnumerable<WebApplication4.Models.UserWithRolesViewModel>
+@{
+    Layout = "~/Views/Shared/_AdminLayout.cshtml";
+    ViewData["Title"] = "Kullanıcı Yönetimi";
+}
+
+<div class="container mt-4">
+    <h2 class="mb-3">👤 Kullanıcı Yönetimi</h2>
+
+    @if (TempData["SuccessMessage"] != null)
+    {
+        <div class="alert alert-success text-center fw-bold">
+            ✅ @TempData["SuccessMessage"]
+        </div>
+    }
+
+    <table class="table table-hover text-center shadow-sm align-middle">
+        <thead class="table-dark">
+            <tr>
+                <th>Email</th>
+                <th>UserName</th>
+                <th>User Id</th>
+                <th>Roller</th>
+                <th>İşlemler</th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var item in Model)
+            {
+                <tr>
+                    <td>@item.User.Email</td>
+                    <td>@item.User.UserName</td>
+                    <td class="text-muted small">@item.User.Id</td>
+                    <td>
+                        @if (item.Roles.Any())
+                        {
+                            @foreach (var role in item.Roles)
+                            {
+                                if (role == "Admin")
+                                {
+                                    <span class="badge bg-success px-3 py-2">👑 @role</span>
+                                }
+                                else if (role == "User")
+                                {
+                                    <span class="badge bg-primary px-3 py-2">🙋 Kullanıcı</span>
+                                }
+                                else
+                                {
+                                    <span class="badge bg-secondary px-3 py-2">@role</span>
+                                }
+                            }
+                        }
+                        else
+                        {
+                            <span class="badge bg-primary px-3 py-2">🙋 Kullanıcı</span>
+                        }
+                    </td>
+                    <td>
+                        <div class="btn-group" role="group">
+                            <a asp-action="Details" asp-route-id="@item.User.Id" class="btn btn-info btn-sm">🔍 Detay</a>
+                            <a asp-action="EditRoles" asp-route-id="@item.User.Id" class="btn btn-warning btn-sm">✏️ Rol Düzenle</a>
+                            <a asp-action="Delete" asp-route-id="@item.User.Id" class="btn btn-danger btn-sm">🗑️ Sil</a>
+                        </div>
+                    </td>
+                </tr>
+            }
+        </tbody>
+    </table>
+</div>

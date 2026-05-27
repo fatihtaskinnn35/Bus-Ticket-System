@@ -1,0 +1,206 @@
+﻿@model WebApplication4.Models.LoginViewModel
+@{
+    ViewData["Title"] = "Giriş / Kayıt";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="utf-8" />
+    <title>Giriş / Kayıt</title>
+
+    <style>
+        html, body {
+            margin: 0;
+            padding: 0;
+            height: 100%;
+        }
+
+        body {
+            background-image: url('/images/otobus-arka-plan.jpg');
+            background-size: cover;
+            background-position: center;
+            background-repeat: no-repeat;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        /* 🔥 Saydam & Blur form kutusu */
+        .auth-card {
+            background: rgba(255, 255, 255, 0.2); /* yarı saydam */
+            backdrop-filter: blur(12px); /* blur efekti */
+            border-radius: 20px;
+            padding: 30px;
+            max-width: 900px;
+            width: 100%;
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.4);
+            display: flex;
+            gap: 30px;
+            color: #fff; /* yazılar beyaz */
+        }
+
+        .form-box {
+            flex: 1;
+        }
+
+        .form-group {
+            margin-bottom: 15px;
+        }
+
+        .input-wrap {
+            position: relative;
+        }
+
+            .input-wrap input {
+                width: 100%;
+                padding: 10px 10px 10px 30px;
+                border-radius: 30px;
+                border: none;
+                outline: none;
+                background: rgba(255, 255, 255, 0.25); /* input da şeffaf */
+                color: #fff;
+            }
+
+                .input-wrap input::placeholder {
+                    color: #eee;
+                }
+
+        .eye {
+            position: absolute;
+            right: 10px;
+            top: 50%;
+            transform: translateY(-50%);
+            background: transparent;
+            border: none;
+            cursor: pointer;
+            color: #fff;
+        }
+
+        .btn-primary, .btn-success {
+            width: 100%;
+            color: white;
+            padding: 10px;
+            border: none;
+            border-radius: 30px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: background-color 0.3s ease;
+        }
+
+        .btn-primary {
+            background-color: rgba(0, 123, 255, 0.85);
+        }
+
+            .btn-primary:hover {
+                background-color: rgba(0, 86, 179, 0.95);
+            }
+
+        .btn-success {
+            background-color: rgba(40, 167, 69, 0.85);
+        }
+
+            .btn-success:hover {
+                background-color: rgba(30, 126, 52, 0.95);
+            }
+
+        .field-error {
+            color: #ffb3b3;
+            font-size: 13px;
+        }
+    </style>
+</head>
+
+<body>
+    <div class="auth-card">
+        <!-- LOGIN FORM -->
+        <div class="form-box">
+            <h2 class="text-center mb-3">🔑 Giriş Yap</h2>
+            <form method="post" asp-action="Login" asp-controller="Account" novalidate>
+                @Html.AntiForgeryToken()
+                <input type="hidden" asp-for="ReturnUrl" />
+
+                <div class="form-group">
+                    <label asp-for="Email">E-posta</label>
+                    <div class="input-wrap">
+                        <input asp-for="Email" type="email" placeholder="ornek@mail.com" />
+                    </div>
+                    <span class="field-error">@Html.ValidationMessageFor(m => m.Email)</span>
+                </div>
+
+                <div class="form-group">
+                    <label asp-for="Password">Parola</label>
+                    <div class="input-wrap">
+                        <input asp-for="Password" type="password" placeholder="••••••••" id="Password" />
+                        <button type="button" class="eye" aria-label="Parolayı göster" onclick="togglePwd()">👁️</button>
+                    </div>
+                    <span class="field-error">@Html.ValidationMessageFor(m => m.Password)</span>
+                </div>
+
+                <div class="form-row mb-3">
+                    <label>
+                        <input asp-for="RememberMe" type="checkbox" />
+                        <span>Beni hatırla</span>
+                    </label>
+                </div>
+
+                <button class="btn-primary" type="submit">Giriş Yap</button>
+            </form>
+        </div>
+
+        <!-- REGISTER FORM -->
+        <div class="form-box">
+            <h2 class="text-center mb-3">📝 Kayıt Ol</h2>
+            <form method="post" asp-action="Register" asp-controller="Account" novalidate>
+                @Html.AntiForgeryToken()
+
+                <div class="form-group">
+                    <label>Ad</label>
+                    <div class="input-wrap">
+                        <input type="text" name="FirstName" placeholder="Adınız" required />
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label>Soyad</label>
+                    <div class="input-wrap">
+                        <input type="text" name="LastName" placeholder="Soyadınız" required />
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label>E-posta</label>
+                    <div class="input-wrap">
+                        <input type="email" name="Email" placeholder="ornek@mail.com" required />
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label>Parola</label>
+                    <div class="input-wrap">
+                        <input type="password" name="Password" placeholder="••••••••" required />
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label>Parola Tekrar</label>
+                    <div class="input-wrap">
+                        <input type="password" name="ConfirmPassword" placeholder="••••••••" required />
+                    </div>
+                </div>
+
+                <button class="btn-success" type="submit">Kayıt Ol</button>
+            </form>
+        </div>
+    </div>
+
+    <script>
+        function togglePwd() {
+            const pwd = document.getElementById("Password");
+            pwd.type = pwd.type === "password" ? "text" : "password";
+        }
+    </script>
+</body>
+</html>
